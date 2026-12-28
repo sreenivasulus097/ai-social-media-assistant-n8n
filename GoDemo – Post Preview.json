@@ -1,0 +1,187 @@
+{
+  "name": "GoDemo – Post Preview",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "post-preview",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1ee9cecc-9bb0-4274-a710-d5a14ffe21fa",
+      "name": "Preview link clicked",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        112,
+        240
+      ],
+      "webhookId": "58149935-5a43-4e6a-900a-aee2f50ec352"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a105e792-fdd8-42c6-bb32-19806e3a0c6e",
+              "name": "approvalsSheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/1X1KBlvnhglwKQfnz9vcUqedJGTJuVqs076Jr6FqJUW0/edit?gid=1118960531#gid=1118960531",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "15ab25df-4cfe-4c56-be68-700ebcfefce2",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.approvalsSheetUrl }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Post Approvals",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "3e4bb881-797d-4177-b665-ac89baa60933",
+      "name": "Read Post Approvals",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        240
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "f8NSksP4SA9tOZPz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds a Facebook- or Instagram-style preview page for one row of the approval sheet.\nconst id = String(($('Preview link clicked').first().json.query || {}).id || '').trim();\nconst rows = $('Read Post Approvals').all().map(i => i.json);\nconst r = rows.find(x => String(x['Post ID'] || '').trim() === id);\n\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst noMd = t => String(t || '').replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^)]+)\\)/g, '$1');\nconst linkify = h => h.replace(/((?:https?:\\/\\/|www\\.)[^\\s<]+)/g, '<span class=\"lnk\">$1</span>');\nconst paras = (t, links) => noMd(t).split(/\\n\\s*\\n|\\n/).filter(x => x.trim())\n  .map(x => '<p>' + (links ? linkify(esc(x)) : esc(x)) + '</p>').join('');\n\nconst page = (title, body) => `<!doctype html><html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>${esc(title)}</title>\n<style>\nbody{margin:0;background:#F0F2F5;font-family:Helvetica,Arial,sans-serif;padding:24px 12px;color:#050505}\n.wrap{max-width:520px;margin:0 auto}\n.card{background:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.15);overflow:hidden}\n.hd{display:flex;align-items:center;gap:10px;padding:12px 16px}\n.av{width:40px;height:40px;border-radius:50%;background:#1F4D3A;color:#D4AF37;font-weight:bold;display:flex;align-items:center;justify-content:center}\n.nm{font-weight:bold;font-size:15px}.tm{font-size:13px;color:#65676B}\n.tx{padding:0 16px 12px;font-size:15px;line-height:1.4}.tx p{margin:0 0 10px}\n.lnk,.tags{color:#0866FF}\nimg{width:100%;display:block;background:#ddd}\n.bar{display:flex;justify-content:space-around;padding:10px;color:#65676B;font-weight:bold;font-size:14px;border-top:1px solid #E4E6EB}\n.ig .icons{display:flex;gap:16px;padding:10px 14px 4px;font-size:22px}\n.ig .tx{padding:4px 14px 14px;font-size:14px}\n.ig .tags{color:#00376B}\n.meta{margin-top:16px;background:#fff;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.5;border:1px dashed #b5b5b5}\n.meta h3{margin:0 0 8px;font-size:14px}\n.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:bold;font-size:12px}\n.Pending{background:#FFF4D6;color:#7A5400}.Approved{background:#DFF3E4;color:#1E6B34}.Rejected{background:#FDE2E2;color:#9B1C1C}\n.lbl{font-size:12px;color:#65676B;margin:0 0 8px;text-align:center}\n</style></head><body><div class=\"wrap\">${body}</div></body></html>`;\n\nif (!r) {\n  return [{ json: { html: page('Post not found', `<div class=\"card\" style=\"padding:20px\">Post <b>${esc(id) || '(no id)'}</b> was not found in the approval sheet.</div>`) } }];\n}\n\nconst ig = String(r['Platform']).toLowerCase() === 'instagram';\nconst img = esc(r['Image URL'] || r['Original image URL'] || '');\nconst tags = esc(r['Hashtags'] || '');\nconst status = String(r['Status'] || 'Pending');\n\nconst post = ig ? `\n<p class=\"lbl\">Instagram preview</p>\n<div class=\"card ig\">\n  <div class=\"hd\"><div class=\"av\">GG</div><div class=\"nm\">demoglobaleducation</div><div style=\"margin-left:auto;color:#65676B\">···</div></div>\n  <img src=\"${img}\" alt=\"Post image\">\n  <div class=\"icons\">&#9825; &#128172; &#10148;<span style=\"margin-left:auto\">&#128278;</span></div>\n  <div class=\"tx\"><p><b>demoglobaleducation</b></p>${paras(r['Caption'], false)}<p class=\"tags\">${tags}</p></div>\n</div>` : `\n<p class=\"lbl\">Facebook preview</p>\n<div class=\"card\">\n  <div class=\"hd\"><div class=\"av\">GG</div><div><div class=\"nm\">DemoGlobal Education</div><div class=\"tm\">Just now · &#127760;</div></div><div style=\"margin-left:auto;color:#65676B\">···</div></div>\n  <div class=\"tx\">${paras(r['Caption'], true)}<p class=\"tags\">${tags}</p></div>\n  <img src=\"${img}\" alt=\"Post image\">\n  <div class=\"bar\"><span>&#128077; Like</span><span>&#128172; Comment</span><span>&#8599; Share</span></div>\n</div>`;\n\nconst meta = `\n<div class=\"meta\"><h3>Reviewer info (not published)</h3>\n<p style=\"margin:0 0 6px\"><b>Post ID:</b> ${esc(r['Post ID'])} &nbsp; <span class=\"badge ${esc(status)}\">${esc(status)}</span></p>\n<p style=\"margin:0 0 6px\"><b>Topic:</b> ${esc(r['Topic'])} · <b>Destination:</b> ${esc(r['Destination'])} · <b>Version:</b> ${esc(r['Version'])}</p>\n<p style=\"margin:0 0 6px\"><b>Source note:</b> ${esc(r['Source note'] || '-')}</p>\n${r['Feedback'] ? `<p style=\"margin:0\"><b>Feedback:</b> ${esc(r['Feedback'])}</p>` : ''}\n<p style=\"margin:8px 0 0;color:#65676B\">To approve or reject, set the Status column in the approval sheet.</p>\n</div>`;\n\nreturn [{ json: { html: page(`${r['Platform']} preview - ${r['Post ID']}`, post + meta) } }];"
+      },
+      "id": "a093c63b-244d-48db-8fc7-ce0331de9ee4",
+      "name": "Build preview page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "258d81e2-e397-4d4d-bd69-4daa19a3c90c",
+      "name": "Show page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        992,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Post preview (demo)\n1. Paste the approval sheet URL in **Config** and select the Google Sheets credential.\n2. **Publish / activate** this workflow.\n3. Open **Preview link clicked** > copy the **Production URL**.\n4. Paste it into the main workflow's Config > `previewBaseUrl`.",
+        "height": 220,
+        "width": 440
+      },
+      "id": "dc48cc0f-e1b3-420a-8f3e-e33de7fb3520",
+      "name": "Setup note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -64
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Preview link clicked": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Read Post Approvals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Post Approvals": {
+      "main": [
+        [
+          {
+            "node": "Build preview page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build preview page": {
+      "main": [
+        [
+          {
+            "node": "Show page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d3ab751c-f072-4f44-a2f1-fef4bb56b349",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6fa83a04adbc42653c250a1390096effe2b3b65d319257d9332c6bcf1e98229f"
+  },
+  "nodeGroups": [],
+  "id": "Gd4NblOmYCS75529",
+  "tags": []
+}

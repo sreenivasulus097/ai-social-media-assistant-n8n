@@ -1,0 +1,720 @@
+{
+  "name": "GoDemo – AI Post Generator with Approval",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "87622854-4578-4891-b96d-4bdd7a30cb23",
+      "name": "Run demo (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0bfb0973-deab-4aad-bcee-fd12736ee48a",
+              "name": "instructionsDocUrl",
+              "value": "https://docs.google.com/document/d/1zEn9BpmiY41SLEc4_ObNxfz1LO5d7zK3MabfqtmEjQE/edit?tab=t.0#heading=h.q414ypj6i0ck",
+              "type": "string"
+            },
+            {
+              "id": "2ca38025-26a8-4645-baff-7b6fa2e61fb2",
+              "name": "knowledgeSheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/1Rx6j65JqrcDNUa5G2AlPCEtLw7bD-FgdmW4sKh9k9UQ/edit?gid=1766232512#gid=1766232512",
+              "type": "string"
+            },
+            {
+              "id": "c8fbdcc6-1f2d-48bc-87c6-ef3fa1500a18",
+              "name": "approvalsSheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/1X1KBlvnhglwKQfnz9vcUqedJGTJuVqs076Jr6FqJUW0/edit?gid=1118960531#gid=1118960531",
+              "type": "string"
+            },
+            {
+              "id": "f4366a65-3d52-4a41-8052-51694964082a",
+              "name": "claudeModel",
+              "value": "claude-sonnet-5-5",
+              "type": "string"
+            },
+            {
+              "id": "22df473d-3356-42d8-8516-80420aba29f1",
+              "name": "imageModel",
+              "value": "gpt-image-2.5-flare",
+              "type": "string"
+            },
+            {
+              "id": "ee43227d-7dc5-4e2b-a27d-2add57c9e6c8",
+              "name": "imageQuality",
+              "value": "medium",
+              "type": "string"
+            },
+            {
+              "id": "47cc25d6-2a72-45b6-aa46-fb44c58dd03d",
+              "name": "cloudinaryCloudName",
+              "value": "hayqyu4j",
+              "type": "string"
+            },
+            {
+              "id": "1d14f4d3-0e4d-4c2f-922d-edea4154cfd9",
+              "name": "cloudinaryUploadPreset",
+              "value": "demo_go",
+              "type": "string"
+            },
+            {
+              "id": "3a74a948-d119-4e94-a685-1ae8dbae12ba",
+              "name": "brandName",
+              "value": "Demo Education App",
+              "type": "string"
+            },
+            {
+              "id": "d43a866e-82d0-4266-9b93-3597b8654eca",
+              "name": "previewBaseUrl",
+              "value": "https://sreenin8nauto.app.n8n.cloud/webhook/post-preview",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2717461d-b907-4827-b269-44dd9ec8ca89",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1824,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ $('Config').first().json.instructionsDocUrl }}"
+      },
+      "id": "f4b34742-3523-430d-b101-a563d3276ecc",
+      "name": "Get Instructions doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        2048,
+        -480
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "6pl7uWkXyI5wBRI6",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.knowledgeSheetUrl }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Topic mix",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "01635484-bd81-479a-b3ff-30fd351a373f",
+      "name": "Read Topic mix",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2256,
+        -480
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "f8NSksP4SA9tOZPz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.knowledgeSheetUrl }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Destinations",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "18b3a21f-e2b7-45c4-ad7f-01a4eeb1dc23",
+      "name": "Read Destinations",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2480,
+        -480
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "f8NSksP4SA9tOZPz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.knowledgeSheetUrl }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "FAQs",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "d8f7058b-0816-4d2e-91d0-31d95f3d48a9",
+      "name": "Read FAQs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2704,
+        -480
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "f8NSksP4SA9tOZPz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.knowledgeSheetUrl }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Success stories",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "fc1657eb-e7cc-4792-a9bd-c4629bb33000",
+      "name": "Read Success stories",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2928,
+        -480
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "f8NSksP4SA9tOZPz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.approvalsSheetUrl }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Post Approvals",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "717f1d76-d753-4719-a673-04738abf4ac4",
+      "name": "Read Post Approvals",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3136,
+        -480
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "f8NSksP4SA9tOZPz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collects everything from the doc and sheets, decides NEW post or REGENERATE, builds the Claude request.\nconst cfg = $('Config').first().json;\nconst rows = name => $(name).all().map(i => i.json)\n  .filter(r => Object.values(r).some(v => v !== '' && v !== null && v !== undefined));\n\nconst approvals = rows('Read Post Approvals').filter(r => r['Post ID']);\nconst topics    = rows('Read Topic mix').filter(r => String(r['Active']).toUpperCase() === 'TRUE');\nconst dests     = rows('Read Destinations');\nconst faqs      = rows('Read FAQs');\nconst stories   = rows('Read Success stories');\nconst instructions = $('Get Instructions doc').first().json.content || '';\n\nif (!instructions) throw new Error('Instructions doc is empty or could not be read. Check the Doc URL in Config.');\nif (!topics.length) throw new Error('No active topics found in the Topic mix tab.');\n\nconst now = $now.setZone('Asia/Kolkata');\nconst stamp = now.toFormat('yyyyMMdd-HHmmss');\nconst createdIST = now.toFormat('dd-MMM-yyyy HH:mm');\n\n// 1) Is there a rejected post that has not been regenerated yet?\nconst rejected = approvals.find(r =>\n  String(r['Status'] || '').trim().toLowerCase() === 'rejected' &&\n  !String(r['Regenerated'] || '').trim());\n\nlet mode, topicRow, destination, platforms, previousPostId = '', previousCaption = '', feedback = '', version = 1, groupId;\n\nif (rejected) {\n  mode = 'regenerate';\n  topicRow = topics.find(t => t['Topic'] === rejected['Topic']) || { 'Topic': rejected['Topic'] };\n  destination = rejected['Destination'];\n  platforms = [rejected['Platform']];\n  previousPostId = rejected['Post ID'];\n  previousCaption = rejected['Caption'] || '';\n  feedback = String(rejected['Feedback'] || '').trim() || 'No specific feedback given. Write a clearly different version.';\n  version = Number(rejected['Version'] || 1) + 1;\n  groupId = rejected['Group ID'] || ('G-' + stamp);\n} else {\n  mode = 'new';\n  // 2) Pick the topic used least so far (ties: first in the sheet)\n  const firstVersions = approvals.filter(r => String(r['Version']) === '1' && r['Platform'] === 'Facebook');\n  const count = (field, value) => firstVersions.filter(r => r[field] === value).length;\n  topicRow = topics.reduce((best, t) => count('Topic', t['Topic']) < count('Topic', best['Topic']) ? t : best, topics[0]);\n  // 3) Pick the destination used least among the topic's destination focus\n  const focus = String(topicRow['Destination focus'] || 'All');\n  let options = focus.toLowerCase() === 'all' ? dests.map(d => d['Destination']) : focus.split(',').map(s => s.trim());\n  options = options.filter(Boolean);\n  destination = options.reduce((best, d) => count('Destination', d) < count('Destination', best) ? d : best, options[0] || 'All');\n  platforms = ['Facebook', 'Instagram'];\n  groupId = 'G-' + stamp;\n}\n\n// 4) Filter the facts for this topic + destination only\nconst fmt = r => Object.entries(r).filter(([k, v]) => v !== '' && v !== null && k !== 'row_number').map(([k, v]) => `${k}: ${v}`).join(' | ');\nconst destFacts = dests.filter(d => d['Destination'] === destination);\nconst faqFacts = faqs.filter(f => ['all', String(destination).toLowerCase()].includes(String(f['Destination'] || '').toLowerCase()));\nlet storyFacts = [];\nif (/success/i.test(topicRow['Topic'])) {\n  const ok = stories.filter(s => String(s['Permission']).toLowerCase() === 'yes');\n  storyFacts = ok.filter(s => s['Destination'] === destination);\n  if (!storyFacts.length) storyFacts = ok.slice(0, 1);\n}\n\nlet task = `Task: write social media posts for DemoGlobal Education.\nPlatforms: ${platforms.join(', ')}\nTopic: ${topicRow['Topic']}\nExample angle: ${topicRow['Example angle'] || '-'}\nAudience: ${topicRow['Audience'] || 'Students and parents'}\nDestination: ${destination}\n\nFacts you may use (use only these; do not add other fees, dates or rules):\n## Destination facts\n${destFacts.map(fmt).join('\\n') || 'None provided'}\n## FAQs\n${faqFacts.map(fmt).join('\\n') || 'None provided'}\n## Success stories\n${storyFacts.map(fmt).join('\\n') || 'None provided'}\n`;\nif (mode === 'regenerate') {\n  task += `\nThis is a REWRITE. The previous ${platforms[0]} version was rejected by the reviewer.\nPrevious caption:\n<<<${previousCaption}>>>\nReviewer feedback: ${feedback}\nWrite a clearly different version that fixes the feedback. Use a new angle and a new image idea.\n`;\n}\ntask += `\nYou MUST return the posts by calling the save_posts tool, with exactly one post per platform listed above. Do not write the posts as plain text. Use the fields described in \"Output format\". Write links as plain text (e.g. www.example.com/book), never in Markdown.`;\n\nreturn [{ json: {\n  mode, stamp, createdIST, groupId, version, previousPostId, feedback, platforms,\n  topic: topicRow['Topic'], destination,\n  claudeBody: {\n    model: cfg.claudeModel,\n    max_tokens: 4000,\n    system: instructions,\n    messages: [{ role: 'user', content: task }],\n    tools: [{\n      name: 'save_posts',\n      description: 'Save the social media posts for approval.',\n      input_schema: {\n        type: 'object',\n        properties: {\n          posts: {\n            type: 'array',\n            items: {\n              type: 'object',\n              properties: {\n                platform: { type: 'string', enum: ['Facebook', 'Instagram'] },\n                topic: { type: 'string' },\n                caption: { type: 'string' },\n                hashtags: { type: 'array', items: { type: 'string' } },\n                call_to_action: { type: 'string' },\n                image_headline: { type: 'string' },\n                image_description: { type: 'string' },\n                source_note: { type: 'string' }\n              },\n              required: ['platform', 'caption', 'hashtags', 'image_headline', 'image_description']\n            }\n          }\n        },\n        required: ['posts']\n      }\n    }],\n    tool_choice: { type: 'auto' }\n  }\n}}];"
+      },
+      "id": "fa76b49d-2528-4b57-b911-8fd39d5d2405",
+      "name": "Build prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "anthropicApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.claudeBody) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "900342b8-ef0a-4f41-96ab-1c06ba9b8e5e",
+      "name": "Claude writes post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3584,
+        -480
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "anthropicApi": {
+          "id": "0tuzZ53Ls4dikxsC",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reads Claude's tool call (always valid JSON) and turns it into one item per platform.\nconst res = $input.first().json;\nif (res.stop_reason === 'max_tokens') throw new Error('Claude reply was cut off (max_tokens). Increase max_tokens in Build prompt.');\n\nlet posts;\nconst tool = (res.content || []).find(c => c.type === 'tool_use' && c.name === 'save_posts');\nif (tool) {\n  posts = tool.input.posts;\n} else {\n  // Fallback: plain-text JSON\n  let text = (res.content || []).filter(c => c.type === 'text').map(c => c.text).join('');\n  text = text.replace(/```json/gi, '').replace(/```/g, '').trim();\n  const s = text.indexOf('['), e = text.lastIndexOf(']');\n  try { posts = JSON.parse(text.slice(s, e + 1)); }\n  catch (err) { throw new Error('Claude did not return valid JSON. Reply: ' + text.slice(0, 800)); }\n}\nif (!Array.isArray(posts)) posts = [posts];\n\nconst ctx = $('Build prompt').first().json;\nlet wanted = posts.filter(p => ctx.platforms.includes(p.platform));\nif (!wanted.length) wanted = posts.slice(0, ctx.platforms.length);\n\nconst first = wanted[0] || {};\nconst imagePrompt = `${first.image_description || ctx.topic}. Photorealistic, bright natural light, premium and aspirational. ` +\n  `No text, no letters, no logos, no flags, no readable documents. Keep the lower third of the picture simple, with space for a headline.`;\n\nreturn wanted.map(p => ({ json: { ...p, imagePrompt } }));"
+      },
+      "id": "86995c4b-f87a-45c3-a068-07115c2ffb69",
+      "name": "Parse Claude reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3808,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $('Config').first().json.imageModel, prompt: $json.imagePrompt, size: '1024x1024', quality: $('Config').first().json.imageQuality, output_format: 'jpeg', n: 1 }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "49539ace-6b68-40fb-a984-afb063d34cdc",
+      "name": "OpenAI creates image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4016,
+        -480
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "openAiApi": {
+          "id": "uXPN5c3nAdv4bviM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.cloudinary.com/v1_1/{{ $('Config').first().json.cloudinaryCloudName }}/image/upload",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "file",
+              "value": "=data:image/jpeg;base64,{{ $json.data[0].b64_json }}"
+            },
+            {
+              "name": "upload_preset",
+              "value": "={{ $('Config').first().json.cloudinaryUploadPreset }}"
+            },
+            {
+              "name": "folder",
+              "value": "goglobal-demo"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "553a675e-422b-448e-83c2-4a1fcab05393",
+      "name": "Upload to Cloudinary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4240,
+        -480
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Builds the approval-sheet rows: branded image URL (Cloudinary text overlay) + =IMAGE() preview.\nconst cfg = $('Config').first().json;\nconst up  = $('Upload to Cloudinary').first().json;\nconst ctx = $('Build prompt').first().json;\nconst posts = $('Parse Claude reply').all().map(i => i.json);\n\nconst clean = t => String(t || '').replace(/[\\u2018\\u2019]/g, \"'\").replace(/[\\u201C\\u201D]/g, '\"')\n  .replace(/[\\u2013\\u2014]/g, '-').replace(/[^\\x20-\\x7E]/g, '').trim();\n// Cloudinary text: URL-encode, and double-encode commas and slashes\nconst enc = t => encodeURIComponent(clean(t)).replace(/%2C/g, '%252C').replace(/%2F/g, '%252F');\n\nconst base = `https://res.cloudinary.com/${cfg.cloudinaryCloudName}/image/upload`;\nconst brand = enc(cfg.brandName);\n// Remove Markdown links like [text](url) -> text (Facebook/Instagram don't format Markdown)\nconst noMd = t => String(t || '').replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^)]+)\\)/g, '$1');\nconst previewBase = String(cfg.previewBaseUrl || '').trim();\n\nreturn posts.map(p => {\n  const ig = String(p.platform).toLowerCase() === 'instagram';\n  const size = ig ? 'w_1080,h_1350' : 'w_1080,h_1080';\n  const headline = enc(p.image_headline || ctx.topic);\n  const branded = `${base}/c_fill,${size}` +\n    `/l_text:Arial_60_bold:${headline},co_rgb:FFFFFF,b_rgb:1F4D3A,w_940,c_fit/fl_layer_apply,g_south,y_90` +\n    `/l_text:Arial_36_bold:${brand},co_rgb:D4AF37,b_rgb:1F4D3A/fl_layer_apply,g_north_west,x_50,y_50` +\n    `/v${up.version}/${up.public_id}.${up.format || 'jpg'}`;\n  const tags = Array.isArray(p.hashtags) ? p.hashtags.join(' ') : String(p.hashtags || '');\n  const postId = `GG-${ctx.stamp}-${ig ? 'IG' : 'FB'}`;\n  return { json: {\n    'Post ID': postId,\n    'Created (IST)': ctx.createdIST,\n    'Platform': ig ? 'Instagram' : 'Facebook',\n    'Topic': ctx.topic,\n    'Destination': ctx.destination,\n    'Version': ctx.version,\n    'Image preview': `=IMAGE(\"${branded}\")`,\n    'Preview': previewBase.startsWith('http') ? `=HYPERLINK(\"${previewBase}?id=${postId}\",\"Open preview\")` : '',\n    'Headline': p.image_headline || '',\n    'Caption': noMd(p.caption),\n    'Hashtags': tags,\n    'Call to action': noMd(p.call_to_action),\n    'Source note': p.source_note || '',\n    'Status': 'Pending',\n    'Feedback': '',\n    'Regenerated': '',\n    'Previous Post ID': ctx.previousPostId || '',\n    'Group ID': ctx.groupId,\n    'Image URL': branded,\n    'Original image URL': up.secure_url\n  }};\n});"
+      },
+      "id": "06fcb43b-319e-43ce-adcb-d54da6ff8545",
+      "name": "Build rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4464,
+        -480
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.approvalsSheetUrl }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Post Approvals",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "USER_ENTERED"
+        }
+      },
+      "id": "0083eafa-0765-4602-a3ce-768485a3b1bb",
+      "name": "Save to approval sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4688,
+        -480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "f8NSksP4SA9tOZPz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only for REGENERATE runs: mark the rejected row so it is not rewritten again.\nconst ctx = $('Build prompt').first().json;\nif (ctx.mode !== 'regenerate') return [];\nconst newId = $('Build rows').first().json['Post ID'];\nreturn [{ json: { 'Post ID': ctx.previousPostId, 'Regenerated': 'Yes - new version ' + newId } }];"
+      },
+      "id": "9680a1c3-1c37-4d8a-b595-92bde676777c",
+      "name": "If regenerate: mark old row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4896,
+        -480
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.approvalsSheetUrl }}",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Post Approvals",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Post ID"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "edb81657-11c2-4cc0-9c7a-ad5f85d070d6",
+      "name": "Update rejected row",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        5120,
+        -480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "f8NSksP4SA9tOZPz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Demo – setup\n1. Open **Config** and paste: Instructions Doc URL, Knowledge Base Sheet URL, Post Approvals Sheet URL, Cloudinary cloud name.\n2. Select credentials: Google Docs (1 node), Google Sheets (7 nodes), Anthropic (Claude node), OpenAI (image node).\n3. Click **Execute workflow**.\n\n**Reject flow:** set Status = Rejected + write Feedback in the sheet, then run again. The workflow rewrites that post and marks the old row.\n**Approve:** no action in this demo.\n\n**Preview links:** import the 'Post Preview' workflow, publish/activate it, copy its Production URL into Config > previewBaseUrl, and add a 'Preview' column header to the approval sheet.",
+        "height": 300,
+        "width": 520
+      },
+      "id": "171177ae-edbd-4bb7-a3ed-b301a0100ba5",
+      "name": "Setup note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        -848
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Run demo (manual)": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get Instructions doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Instructions doc": {
+      "main": [
+        [
+          {
+            "node": "Read Topic mix",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Topic mix": {
+      "main": [
+        [
+          {
+            "node": "Read Destinations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Destinations": {
+      "main": [
+        [
+          {
+            "node": "Read FAQs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read FAQs": {
+      "main": [
+        [
+          {
+            "node": "Read Success stories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Success stories": {
+      "main": [
+        [
+          {
+            "node": "Read Post Approvals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Post Approvals": {
+      "main": [
+        [
+          {
+            "node": "Build prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build prompt": {
+      "main": [
+        [
+          {
+            "node": "Claude writes post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude writes post": {
+      "main": [
+        [
+          {
+            "node": "Parse Claude reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Claude reply": {
+      "main": [
+        [
+          {
+            "node": "OpenAI creates image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI creates image": {
+      "main": [
+        [
+          {
+            "node": "Upload to Cloudinary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to Cloudinary": {
+      "main": [
+        [
+          {
+            "node": "Build rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build rows": {
+      "main": [
+        [
+          {
+            "node": "Save to approval sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to approval sheet": {
+      "main": [
+        [
+          {
+            "node": "If regenerate: mark old row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If regenerate: mark old row": {
+      "main": [
+        [
+          {
+            "node": "Update rejected row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "91dd8861-a020-4f45-be49-33315d1d5b4e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6fa83a04adbc42653c250a1390096effe2b3b65d319257d9332c6bcf1e98229f"
+  },
+  "nodeGroups": [],
+  "id": "118wnY6reWdhPV62",
+  "tags": []
+}
