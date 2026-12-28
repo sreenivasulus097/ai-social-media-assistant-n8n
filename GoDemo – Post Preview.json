@@ -24,7 +24,7 @@
             {
               "id": "a105e792-fdd8-42c6-bb32-19806e3a0c6e",
               "name": "approvalsSheetUrl",
-              "value": "https://docs.google.com/spreadsheets/d/1X1KBlvnhglwKQfnz9vcUqedJGTJuVqs076Jr6FqJUW0/edit?gid=1118960531#gid=1118960531",
+              "value": "approve_sheet_url",
               "type": "string"
             }
           ]
