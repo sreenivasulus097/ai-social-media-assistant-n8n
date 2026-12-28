@@ -19,19 +19,19 @@
             {
               "id": "0bfb0973-deab-4aad-bcee-fd12736ee48a",
               "name": "instructionsDocUrl",
-              "value": "https://docs.google.com/document/d/1zEn9BpmiY41SLEc4_ObNxfz1LO5d7zK3MabfqtmEjQE/edit?tab=t.0#heading=h.q414ypj6i0ck",
+              "value": "instruction_doc_url",
               "type": "string"
             },
             {
               "id": "2ca38025-26a8-4645-baff-7b6fa2e61fb2",
               "name": "knowledgeSheetUrl",
-              "value": "https://docs.google.com/spreadsheets/d/1Rx6j65JqrcDNUa5G2AlPCEtLw7bD-FgdmW4sKh9k9UQ/edit?gid=1766232512#gid=1766232512",
+              "value": "knowledge_sheet_url",
               "type": "string"
             },
             {
               "id": "c8fbdcc6-1f2d-48bc-87c6-ef3fa1500a18",
               "name": "approvalsSheetUrl",
-              "value": "https://docs.google.com/spreadsheets/d/1X1KBlvnhglwKQfnz9vcUqedJGTJuVqs076Jr6FqJUW0/edit?gid=1118960531#gid=1118960531",
+              "value": "approve_sheet_url",
               "type": "string"
             },
             {
@@ -55,7 +55,7 @@
             {
               "id": "47cc25d6-2a72-45b6-aa46-fb44c58dd03d",
               "name": "cloudinaryCloudName",
-              "value": "hayqyu4j",
+              "value": "xxxxx",
               "type": "string"
             },
             {
